@@ -34,7 +34,7 @@ function TrialLink({ place, children, className = '' }: {
 export function Header() {
   return (
     <header className="legche-site-header mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-7">
-      <a href="/" className="legche-site-logo flex items-center gap-2">
+      <a href="/" onClick={() => reachGoal(GOALS.NAV_CLICK, { place: 'header', target: 'home' })} className="legche-site-logo flex items-center gap-2">
         <ButterflyMark size="logo" />
         <span className="legche-site-logotype w-fit leading-none">
           <span className="hidden w-full justify-between text-[13px] font-medium leading-tight text-ink-soft sm:flex">
@@ -49,6 +49,7 @@ export function Header() {
       <div className="flex items-center gap-2">
         <a
           href={APP_URL}
+          onClick={() => reachGoal(GOALS.LOGIN_CLICK, { place: 'header' })}
           className="legche-login rounded-xl px-3 py-2 font-medium text-ink-soft transition-colors hover:text-orange"
         >
           Войти
@@ -365,31 +366,35 @@ export function Footer() {
         <div className="mt-4 flex flex-wrap gap-3">
           <a href="https://vk.com/club239899185" target="_blank" rel="noopener noreferrer"
              aria-label="ВКонтакте"
+             onClick={() => reachGoal(GOALS.SOCIAL_CLICK, { network: 'vk', place: 'footer' })}
              className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-mist text-orange-deep transition-colors hover:bg-orange hover:text-white">
             <IconVk className="h-5 w-5" />
           </a>
           <a href="https://t.me/hudeemsvarenjem" target="_blank" rel="noopener noreferrer"
              aria-label="Telegram"
+             onClick={() => reachGoal(GOALS.SOCIAL_CLICK, { network: 'telegram', place: 'footer' })}
              className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-mist text-orange-deep transition-colors hover:bg-orange hover:text-white">
             <IconTelegram className="h-5 w-5" />
           </a>
           <a href="https://www.youtube.com/@legche_online" target="_blank" rel="noopener noreferrer"
              aria-label="YouTube"
+             onClick={() => reachGoal(GOALS.SOCIAL_CLICK, { network: 'youtube', place: 'footer' })}
              className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-mist text-orange-deep transition-colors hover:bg-orange hover:text-white">
             <IconYoutube className="h-5 w-5" />
           </a>
           <a href="https://max.ru/se13278182_biz" target="_blank" rel="noopener noreferrer"
              aria-label="MAX"
+             onClick={() => reachGoal(GOALS.SOCIAL_CLICK, { network: 'max', place: 'footer' })}
              className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-mist text-orange-deep transition-colors hover:bg-orange hover:text-white">
             <IconMax className="h-5 w-5" />
           </a>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-          <a href="/oferta" className="hover:text-orange">Публичная оферта</a>
-          <a href="/user-agreement.html" className="hover:text-orange">Пользовательское соглашение</a>
-          <a href="/privacy" className="hover:text-orange">Политика обработки персональных данных</a>
-          <a href="/consent-personal-data.html" className="hover:text-orange">Согласие на обработку персональных данных</a>
-          <a href="/consent-marketing" className="hover:text-orange">Согласие на рекламную рассылку</a>
+          <a href="/oferta" onClick={() => reachGoal(GOALS.LEGAL_CLICK, { document: 'offer', place: 'footer' })} className="hover:text-orange">Публичная оферта</a>
+          <a href="/user-agreement.html" onClick={() => reachGoal(GOALS.LEGAL_CLICK, { document: 'user_agreement', place: 'footer' })} className="hover:text-orange">Пользовательское соглашение</a>
+          <a href="/privacy" onClick={() => reachGoal(GOALS.LEGAL_CLICK, { document: 'privacy', place: 'footer' })} className="hover:text-orange">Политика обработки персональных данных</a>
+          <a href="/consent-personal-data.html" onClick={() => reachGoal(GOALS.LEGAL_CLICK, { document: 'personal_data', place: 'footer' })} className="hover:text-orange">Согласие на обработку персональных данных</a>
+          <a href="/consent-marketing" onClick={() => reachGoal(GOALS.LEGAL_CLICK, { document: 'marketing', place: 'footer' })} className="hover:text-orange">Согласие на рекламную рассылку</a>
         </div>
 
         {/* Реквизиты и условия оплаты — требование Робокассы к подвалу сайта.
@@ -400,9 +405,9 @@ export function Footer() {
           <p className="mt-2">Самозанятый Хамикоева Инга Сергеевна · ИНН 143304020228</p>
           <p>г. Берёзовский, Свердловская область</p>
           <p className="mt-1">
-            <a href="mailto:support@legche.online" className="hover:text-orange">support@legche.online</a>
+            <a href="mailto:support@legche.online" onClick={() => reachGoal(GOALS.CONTACT_CLICK, { channel: 'email', place: 'footer' })} className="hover:text-orange">support@legche.online</a>
             {" · "}
-            <a href="tel:+79933492106" className="hover:text-orange">+7 993 349-21-06</a>
+            <a href="tel:+79933492106" onClick={() => reachGoal(GOALS.CONTACT_CLICK, { channel: 'phone', place: 'footer' })} className="hover:text-orange">+7 993 349-21-06</a>
           </p>
         </div>
 
@@ -464,12 +469,13 @@ export function CookieBanner() {
       <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-3 sm:flex-row sm:items-center">
         <p className="text-sm text-ink-soft">
           Мы используем cookie для работы сайта и Яндекс.Метрики.{' '}
-          <a href="/privacy" className="underline hover:text-orange">Подробнее</a>
+          <a href="/privacy" onClick={() => reachGoal(GOALS.LEGAL_CLICK, { document: 'privacy', place: 'cookie_banner' })} className="underline hover:text-orange">Подробнее</a>
         </p>
         <button
           onClick={() => {
             try { localStorage.setItem(CONSENT_KEY, '1'); } catch { /* ignore */ }
             initMetrika();
+            reachGoal(GOALS.COOKIE_ACCEPT, { place: 'cookie_banner' });
             setVisible(false);
           }}
           className="shrink-0 rounded-xl bg-orange px-5 py-2 font-medium text-white hover:bg-orange-deep"

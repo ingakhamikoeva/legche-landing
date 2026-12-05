@@ -120,17 +120,23 @@ export default function LightSearch({ compact = false }: { compact?: boolean }) 
     if (state.view !== 'idle') resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [state]);
 
-  async function run(raw: string) {
+  async function run(raw: string, method: 'button' | 'enter') {
     const q = raw.trim();
-    if (q.length < 2 || busy) return;
+    if (busy) return;
+    if (q.length < 2) {
+      reachGoal(GOALS.SEARCH_SUBMIT, { method, status: 'too_short' });
+      return;
+    }
 
     if (attemptsLeft() <= 0) {
+      reachGoal(GOALS.SEARCH_SUBMIT, { method, status: 'limit' });
       setState({ view: 'limit' });
       return;
     }
 
     setBusy(true);
     const res = searchLightVersion(q);
+    reachGoal(GOALS.SEARCH_SUBMIT, { method, status: 'processed', result: res.kind });
     markGuestAttempt();
     const left = attemptsLeft();
     const attempt = MAX_GUEST_ATTEMPTS - left; // номер попытки 1/2/3 — в аналитику
@@ -164,7 +170,7 @@ export default function LightSearch({ compact = false }: { compact?: boolean }) 
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => reachGoal(GOALS.INPUT_INTERACT)}
-          onKeyDown={(e) => { if (e.key === 'Enter') run(query); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') run(query, 'enter'); }}
           placeholder="Какое блюдо вы любите?"
           maxLength={50}
           className="legche-glass-input w-full rounded-2xl border border-line bg-card px-5 py-4 text-lg placeholder:text-ink-soft/70 focus:border-orange"
@@ -174,7 +180,7 @@ export default function LightSearch({ compact = false }: { compact?: boolean }) 
             запасной вариант «Легче!» — согласовать с Ингой на вёрстке */}
         <button
           type="button"
-          onClick={() => run(query)}
+          onClick={() => run(query, 'button')}
           disabled={busy}
           className="legche-btn-primary whitespace-nowrap rounded-2xl bg-orange px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-orange-deep disabled:opacity-60"
         >
