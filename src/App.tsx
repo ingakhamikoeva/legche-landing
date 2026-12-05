@@ -1,19 +1,21 @@
 import {
-  Header, Hero, WhyDietsFail, WhyItWorks, Showcase, WhatsInside,
-  HonestExpectations, Pricing, FinalAsk, Footer, CookieBanner,
+  Header, Hero, WhyDietsFail, Method, Showcase, WhatsInside,
+  AboutFounder, Pricing, FinalAsk, Footer, CookieBanner,
 } from './components/Sections';
+import CursorGlow from './components/CursorGlow';
 
 export default function App() {
   return (
     <>
+      <CursorGlow />
       <Header />
       <main>
         <Hero />
         <Showcase />
-        <WhyItWorks />
         <WhyDietsFail />
+        <Method />
         <WhatsInside />
-        <HonestExpectations />
+        <AboutFounder />
         <Pricing />
         <FinalAsk />
       </main>

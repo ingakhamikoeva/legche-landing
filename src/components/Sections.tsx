@@ -1,25 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { LIGHT_RECIPES, timesLighter } from '../lib/light-version';
 import { APP_URL, registerUrl } from '../lib/guest';
 import { reachGoal, GOALS, initMetrika } from '../lib/analytics';
 import LightSearch from './LightSearch';
 import ingaPhoto from '../assets/inga.webp';
-import mark from '../assets/mark.png';
+import ButterflyMark from './ButterflyMark';
 import { recipePhoto } from '../lib/photos';
-import {
-  IconLesson, IconPlate, IconChat, IconHeadphones, IconDiary, IconShield,
-  IconVk, IconTelegram, IconYoutube, IconMax,
-} from './Icons';
+import { IconVk, IconTelegram, IconYoutube, IconMax } from './Icons';
+import GlassFeatureIcon, { type FeatureIconName } from './GlassFeatureIcon';
 
-/* ---------- Шапка (ТЗ v2, раздел 2) ---------- */
+/* Переходы к регистрации оставляем прежними: UTM и цель Метрики фиксируются
+   тем же способом, что в согласованном лендинге. */
+function TrialLink({ place, children, className = '' }: {
+  place: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <a
+      href={`${APP_URL}/register`}
+      onClick={(event) => {
+        event.currentTarget.href = registerUrl();
+        reachGoal(GOALS.CTA_TRIAL, { place });
+      }}
+      className={`legche-btn-primary inline-flex items-center justify-center px-7 py-3.5 text-center font-semibold text-white ${className}`}
+    >
+      {children}
+    </a>
+  );
+}
+
+/* Шапка: только одна фирменная бабочка. Два изображения в hero больше не повторяются. */
 export function Header() {
   return (
-    <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-5 py-4">
-      <a href="/" className="flex items-center gap-2.5">
-        <img src={mark} alt="" width={208} height={240} className="h-10 w-auto sm:h-12" />
-        {/* Трёхстрочный замок формулы (правка Инги); строки-спутники равны
-            по ширине слову ЛЕГЧЕ; на мобильном — только «Легче» */}
-        <span className="w-fit leading-none">
+    <header className="legche-site-header mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-7">
+      <a href="/" className="legche-site-logo flex items-center gap-2">
+        <ButterflyMark size="logo" />
+        <span className="legche-site-logotype w-fit leading-none">
           <span className="hidden w-full justify-between text-[13px] font-medium leading-tight text-ink-soft sm:flex">
             <span>Снизить</span><span>вес</span>
           </span>
@@ -32,137 +49,42 @@ export function Header() {
       <div className="flex items-center gap-2">
         <a
           href={APP_URL}
-          className="rounded-xl px-3 py-2 font-medium text-ink-soft transition-colors hover:text-orange"
+          className="legche-login rounded-xl px-3 py-2 font-medium text-ink-soft transition-colors hover:text-orange"
         >
           Войти
         </a>
-        <a
-          href={`${APP_URL}/register`}
-          onClick={(e) => { e.currentTarget.href = registerUrl(); reachGoal(GOALS.CTA_TRIAL, { place: 'header' }); }}
-          className="rounded-xl bg-orange px-4 py-2 font-semibold text-white transition-colors hover:bg-orange-deep"
-        >
+        <TrialLink place="header" className="legche-header-cta px-4 py-2">
           Начать бесплатно
-        </a>
+        </TrialLink>
       </div>
     </header>
   );
 }
 
-/* ---------- Блок 1: первый экран ---------- */
+/* Первый экран: ценность метода -> доказательство прямо на любимом блюде. */
 export function Hero() {
   return (
-    <section className="mx-auto w-full max-w-4xl px-5 pb-12 pt-4 sm:pt-10">
-      {/* Правка Инги 05.07: заголовок разделён — крупно призыв, мелко обещание;
-          строка «Без запретов, подсчётов и голода…» убрана */}
-      <h1 className="font-display text-[1.4rem] font-bold leading-snug text-bordeaux sm:text-4xl sm:leading-tight">
-        Напишите блюдо, от которого вы не готовы отказаться
-      </h1>
-      <p className="mt-3 text-lg text-ink-soft">
-        За 5 секунд покажу, как его есть и худеть
-      </p>
-      <div className="mt-6">
+    <section className="legche-hero mx-auto w-full max-w-6xl px-5 pb-12 pt-9 sm:px-7 sm:pb-15 sm:pt-14">
+      <div className="legche-hero-head">
+        <h1 className="legche-hero-title font-display text-bordeaux">
+          <span className="legche-hero-title-main">Худейте без отказа от любимой еды</span>
+          <span className="legche-hero-title-sub">Даже если любите блины, пирожки и&nbsp;сладкое</span>
+        </h1>
+        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-soft sm:text-xl">
+          Хватит делить еду на «можно» и «нельзя». Метод «Лёгкая замена» помогает снижать
+          калорийность привычного рациона, продолжая есть вкусно.
+        </p>
+      </div>
+      <div className="legche-hero-search mt-8">
+        <p className="mb-3 text-base font-semibold text-ink sm:text-lg">Проверим на вашем любимом блюде?</p>
         <LightSearch />
+        <p className="mt-4 text-sm text-ink-soft">7 дней бесплатно. Без банковской карты.</p>
       </div>
     </section>
   );
 }
 
-/* ---------- Блок 2: почему диеты не работают ---------- */
-export function WhyDietsFail() {
-  return (
-    <section className="mx-auto w-full max-w-4xl px-5 py-12">
-      <h2 className="font-display text-3xl font-bold text-bordeaux">
-        Срыв после любой диеты — это не слабая сила воли. Это голод и ограничения.
-      </h2>
-      {/* Полотно текста разбито на плашки — тот же приём, что в блоке «о вас» (правка Инги) */}
-      <div className="mt-6 space-y-3">
-        <div className="rounded-3xl border border-line bg-card p-5 leading-relaxed">
-          Все диеты устроены одинаково: запретить всё вкусное и держаться на силе воли. Голод копится и
-          побеждает — так работает физиология, это нормально. Потом следует срыв и откат. Так происходит
-          почти у всех.
-        </div>
-        <div className="rounded-3xl border border-line bg-card p-5 leading-relaxed">
-          Метод «Лёгкая замена» убирает голод и ограничения — основные причины срыва. Вы продолжаете есть
-          любимые блюда и получать удовольствие от еды. Просто эти блюда становятся в несколько раз легче
-          по калориям.
-        </div>
-        <div className="rounded-3xl border border-line bg-card p-5 leading-relaxed">
-          Считать ничего не нужно — ни калории, ни баллы, ни граммы.
-        </div>
-      </div>
-      <p className="mt-6 text-xl font-semibold text-orange-deep">
-        Не отказывайтесь от любимого — сделайте его легче.
-      </p>
-    </section>
-  );
-}
-
-/* ---------- Блок 3: почему работает «Лёгкая замена» ---------- */
-export function WhyItWorks() {
-  return (
-    <section className="bg-orange-mist/60 py-12">
-      <div className="mx-auto w-full max-w-4xl px-5">
-      <div className="grid items-start gap-6 sm:grid-cols-[240px_1fr]">
-        {/* Кадр с фотосессии (оранжевая рубашка, десерт) — выбран Ингой 04.07
-            как самый близкий к «живому». Замена = перезаписать src/assets/inga.webp. */}
-        <img
-          src={ingaPhoto}
-          alt="Инга, нутрициолог"
-          width={600}
-          height={720}
-          loading="lazy"
-          className="aspect-[5/6] w-full rounded-3xl object-cover object-top sm:aspect-auto sm:h-72"
-        />
-        <div>
-          <h2 className="font-display text-3xl font-bold text-bordeaux">
-            Меня зовут Инга, я нутрициолог и специалист по снижению веса
-          </h2>
-          <p className="mt-3 leading-relaxed">
-            Я сама похудела на 17 кг в 44 года и сохраняю результат более 2 лет.
-          </p>
-          <p className="mt-5 font-semibold">Вот на чём построен метод «Лёгкая замена»:</p>
-          <div className="mt-3 space-y-4">
-            <div className="rounded-3xl border border-line bg-card p-5">
-              <p className="leading-relaxed">
-                Вы уже видели его в деле. Лёгкая версия вашего любимого блюда выше — это не презентация, а
-                сам метод в действии. Вы не ограничиваете себя запретами и не испытываете чувство голода.
-                У вас в рационе остаются десерты — только лёгкие. Фрукты, ягоды, жареное, выпечка — вы
-                научитесь это есть и худеть.
-              </p>
-            </div>
-            <div className="rounded-3xl border border-line bg-card p-5">
-              <p className="font-semibold text-bordeaux">
-                Есть три этапа снижения веса: снижение → фиксация → сохранение. Все они важны.
-              </p>
-              <p className="mt-2 leading-relaxed">
-                Если вы похудели, но не зафиксировали вес — высокая вероятность, что он вернётся снова.
-                Если не управляете весом на этапе сохранения — он также может вернуться.
-              </p>
-            </div>
-            <div className="rounded-3xl border border-line bg-card p-5">
-              <p className="leading-relaxed">
-                Метод ведёт вас до конца — вы снизите вес, зафиксируете его и научитесь сохранять.
-                Большинство программ заканчиваются на первом этапе — мы пройдём все три.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Блок 4: витрина ----------
-   Названия — обычные (не фирменные), цифры — строго из light-version.ts.
-   Поиск по алиасу: карточки «Жареная картошка» и «Котлеты» появятся
-   автоматически, когда рецепты войдут в базу приложения и придёт новая
-   копия файла (блокеры запуска — ТЗ v2, раздел 11). До этого показываем
-   только то, что реально есть в базе. */
-// 4 карточки для симметрии. Обновление базы 06.07: картошка и котлеты стали
-// настоящими карточками сравнения (алиас «жареная картошка» подхватывается
-// автоматически, правка кода не понадобилась); котлеты не в витрине, но
-// остаются в гостевом поиске с фото.
+/* Витрина: только действительно доступные в поисковой базе примеры. */
 const SHOWCASE: { display: string; alias: string }[] = [
   { display: 'Шоколадный пирог с вишней', alias: 'шоколадный кекс' },
   { display: 'Жареная картошка', alias: 'жареная картошка' },
@@ -173,25 +95,25 @@ const SHOWCASE: { display: string; alias: string }[] = [
 export function Showcase() {
   const cards = SHOWCASE
     .map(({ display, alias }) => {
-      const r = LIGHT_RECIPES.find((x) => x.aliases.includes(alias));
-      return r ? { display, r } : null;
+      const recipe = LIGHT_RECIPES.find((entry) => entry.aliases.includes(alias));
+      return recipe ? { display, recipe } : null;
     })
-    .filter((c): c is NonNullable<typeof c> => c !== null);
+    .filter((card): card is NonNullable<typeof card> => card !== null);
 
   return (
-    <section className="mx-auto w-full max-w-4xl px-5 py-12">
-      <h2 className="font-display text-3xl font-bold text-bordeaux">Любимое — в лёгкой версии</h2>
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map(({ display, r }) => (
-          <div key={display} className="rounded-3xl border border-line bg-card p-4">
-            {recipePhoto(r.recipeId) ? (
+    <section className="legche-showcase mx-auto w-full max-w-6xl px-5 py-12 sm:px-7">
+      <h2 className="font-display text-3xl font-bold text-bordeaux sm:text-4xl">Любимое — в&nbsp;лёгкой версии</h2>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {cards.map(({ display, recipe }) => (
+          <div key={display} className="legche-glass-card rounded-3xl border border-line bg-card p-4">
+            {recipePhoto(recipe.recipeId) ? (
               <img
-                src={recipePhoto(r.recipeId)!}
+                src={recipePhoto(recipe.recipeId)!}
                 alt={display}
                 width={900}
                 height={600}
                 loading="lazy"
-                className="mb-3 h-28 w-full rounded-2xl object-cover"
+                className="mb-3 h-28 w-full rounded-2xl object-cover sm:h-32"
               />
             ) : (
               <div className="mb-3 flex h-28 items-center justify-center rounded-2xl bg-orange-mist text-center text-sm text-orange-deep">
@@ -200,139 +122,234 @@ export function Showcase() {
             )}
             <p className="font-display font-bold leading-snug text-bordeaux">{display}</p>
             <p className="mt-1 text-sm text-ink-soft">
-              ~{r.classicKcal} → <span className="font-semibold text-leaf">{r.lightKcal} ккал</span>
+              ~{recipe.classicKcal} → <span className="font-semibold text-leaf">{recipe.lightKcal} ккал</span>
             </p>
-            <p className="mt-1 text-xs text-ink-soft">{timesLighter(r.classicKcal, r.lightKcal)}</p>
+            <p className="mt-1 text-xs text-ink-soft">{timesLighter(recipe.classicKcal, recipe.lightKcal)}</p>
           </div>
         ))}
       </div>
-      <p className="mt-5 leading-relaxed">
-        База фирменных рецептов уже внутри. Новые видеорецепты снимаю по вашим запросам: введённое блюдо
-        попадает в план съёмок.
-      </p>
+      <div className="legche-glass-card legche-sales-card mt-7 rounded-3xl border border-line p-6 sm:p-8">
+        <div className="legche-sales-copy">
+          <h2 className="font-display text-2xl font-bold leading-tight text-bordeaux sm:text-3xl">
+            Любимые блюда остаются. Лишние килограммы уходят.
+          </h2>
+          <p className="mt-4 leading-relaxed">
+            Это только несколько примеров. А что, если так изменить не отдельные рецепты,
+            а всё своё питание?
+          </p>
+          <p className="mt-3 leading-relaxed">
+            Для этого я создала <strong>legche.online</strong> — веб-приложение для снижения веса
+            по методу «Лёгкая замена».
+          </p>
+          <p className="mt-3 leading-relaxed">
+            Внутри — вкусные рецепты, короткие уроки, дневник питания, анализ рациона
+            и персональная поддержка ИИ-помощника. Всё, чтобы вам было проще двигаться
+            к цели каждый день.
+          </p>
+        </div>
+        <div className="mt-5 flex flex-col items-start gap-2">
+          <TrialLink place="showcase" className="w-full sm:w-auto">Попробовать 7 дней бесплатно</TrialLink>
+          <p className="text-sm text-ink-soft">7 дней бесплатно. Без банковской карты.</p>
+        </div>
+      </div>
     </section>
   );
 }
 
-/* ---------- Блок 5: что внутри ---------- */
-export function WhatsInside() {
-  const rows: [React.ComponentType<{ className?: string }>, string, React.ReactNode][] = [
-    [IconLesson, '«Не знаю, как похудеть»', <><b>короткие уроки</b>, простым языком, без домашних заданий</>],
-    [IconPlate, '«Не знаю, что можно есть»', <><b>лёгкая версия любого блюда</b>, карта лёгких замен, база проверенных рецептов, меню на 2 недели как ориентир</>],
-    [IconChat, '«Некого спросить»', <><b>чат с AI-помощницей, обученной на моём методе</b>: в любое время. Сложные случаи разбираю лично.</>],
-    [IconHeadphones, '«Пропадает мотивация, срываюсь»', <><b>поддерживающие аудиопрактики</b> для настроя и мотивации; <b>копилка лёгкости</b>: сэкономленные калории в цифрах; отчёты о прогрессе; награды за достижения</>],
-    [IconDiary, '«Начинаю и бросаю»', <><b>дневник питания, утренние мини-отчёты, трекер воды</b></>],
-    [IconShield, '«Похудею и снова наберу»', <><b>сопровождение на этапах фиксации и сохранения веса</b> — там, где решается всё</>],
-  ];
+/* Эмоциональное узнавание без стыда или обещаний чудес. */
+export function WhyDietsFail() {
   return (
-    <section className="mx-auto w-full max-w-4xl px-5 py-12">
-      <h2 className="font-display text-3xl font-bold text-bordeaux">
-        Внутри — всё, чего вам не хватало при прошлых попытках похудеть:
+    <section className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-7">
+      <h2 className="font-display text-3xl font-bold leading-tight text-bordeaux sm:text-4xl">
+        Сколько раз вы уже начинали худеть с&nbsp;понедельника?
       </h2>
-      <div className="mt-6 space-y-4">
-        {rows.map(([Icon, q, a]) => (
-          <div key={q} className="flex items-start gap-4 rounded-3xl border border-line bg-card p-5">
-            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-orange-mist text-orange">
-              <Icon className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="font-semibold text-bordeaux">{q}</p>
-              <p className="mt-2 leading-relaxed">{a}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="mt-5 leading-relaxed">
-        Плюс гайды по продуктам и сахарозаменителям — чтобы в магазине выбирать было просто.
-      </p>
-      {/* Скриншот «дневник + чат» из ТЗ v1 в v2 не упомянут — уточнено у Инги, пока не ставим */}
-    </section>
-  );
-}
-
-/* ---------- Блок 6: честные ожидания ---------- */
-export function HonestExpectations() {
-  return (
-    <section className="mx-auto w-full max-w-4xl px-5 py-12">
-      <h2 className="font-display text-3xl font-bold text-bordeaux">Чего я не обещаю</h2>
-      <p className="mt-4 leading-relaxed">
-        Минус 10 кг за месяц. Плоский живот к пятнице. Чуда без изменений пищевых привычек.
-      </p>
-      <h2 className="mt-8 font-display text-3xl font-bold text-bordeaux">Что обещаю</h2>
-      <p className="mt-4 leading-relaxed">
-        Вы освоите хитрости в приготовлении, благодаря которым снизите калорийность вашего рациона.
-      </p>
-      <p className="mt-3 leading-relaxed">
-        Вы перестанете испытывать чувство голода и сможете есть даже на ночь.
-      </p>
-      <p className="mt-3 leading-relaxed">
-        Вес пойдёт вниз — в комфортном для вашего тела темпе. Возможно, килограммы будут уходить медленнее,
-        чем в рекламе марафонов. Но — надёжнее, чем всё, что вы пробовали.
-      </p>
-      <p className="mt-4 leading-relaxed">
-        Приложение не заменяет врача. При тревожных симптомах приложение порекомендует обратиться к врачу.
-      </p>
-    </section>
-  );
-}
-
-/* ---------- Блок 7: цена ---------- */
-export function Pricing() {
-  return (
-    <section className="mx-auto w-full max-w-4xl px-5 py-12">
-      <h2 className="font-display text-3xl font-bold text-bordeaux">Давайте посчитаем</h2>
-      <p className="mt-4 leading-relaxed">
-        Месяц сопровождения у нутрициолога стоит 15 000–30 000 ₽. Одна расширенная консультация —
-        6 000–12  000 ₽.
-      </p>
-      <p className="mt-3 leading-relaxed">
-        Здесь — поддержка каждый день, база рецептов, уроки и лёгкая версия любого блюда:
-      </p>
-      {/* Год — первый и визуально главный (ТЗ v2) */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-3xl border-2 border-orange bg-card p-6">
-          <p className="font-display text-2xl font-bold text-bordeaux">Год — 6 990 ₽</p>
-          <p className="mt-1 text-ink-soft">≈583 ₽/мес</p>
-          <p className="mt-2 leading-relaxed">Год ежедневного сопровождения — дешевле одной консультации.</p>
-        </div>
-        <div className="rounded-3xl border border-line bg-card p-6">
-          <p className="font-display text-2xl font-bold text-bordeaux">Месяц — 1 490 ₽</p>
-        </div>
-      </div>
-      {/* Плашка основателей: счётчик 100 мест настоящий, по исчерпании плашка снимается */}
-      <div className="mt-4 rounded-3xl bg-orange-mist p-5">
+      <div className="legche-glass-card mt-6 rounded-3xl border border-line p-6 sm:p-8">
         <p className="leading-relaxed">
-          ▸ <b>Первым 100 подписчикам — 4 990 ₽/год или 990 ₽/мес. Навсегда.</b> Когда места закончатся,
-          предложение исчезнет. Вы помогаете продукту расти — я закрепляю за вами стартовую цену.
+          Сначала всё отлично. Вы убираете мучное и сладкое, отказываетесь от любимых
+          блюд, считаете калории.
+        </p>
+        <p className="mt-3 leading-relaxed">
+          Потом день рождения. Отпуск. Стресс на работе. Или просто ужасно хочется пирожок.
+        </p>
+        <p className="mt-3 text-lg font-semibold leading-relaxed text-bordeaux">
+          И — срыв. Нужно начинать заново. С понедельника, конечно.
+        </p>
+        <p className="mt-6 text-xl font-bold text-orange-deep">
+          А что, если больше не придётся начинать заново?
+        </p>
+        <p className="mt-3 leading-relaxed">
+          Метод «Лёгкая замена» не требует идеального питания. Он учит менять привычные
+          блюда, выбирать подходящие порции и постепенно выстраивать рацион, с которым
+          можно жить годами.
+        </p>
+        <p className="mt-4 font-semibold text-bordeaux">
+          Потому что снижение веса не должно мешать нормальной жизни.
         </p>
       </div>
-      <p className="mt-5 leading-relaxed">
-        <b>Начните с 7 дней бесплатно.</b> Карта не нужна. Если решите, что это не ваше, — просто ничего не
-        делайте: списаний и писем с уговорами не будет.
-      </p>
-      <a
-        href={`${APP_URL}/register`}
-        onClick={(e) => { e.currentTarget.href = registerUrl(); reachGoal(GOALS.CTA_TRIAL, { place: 'pricing' }); }}
-        className="mt-6 inline-block w-full rounded-2xl bg-orange px-8 py-4 text-center text-lg font-semibold text-white transition-colors hover:bg-orange-deep sm:w-auto"
-      >
-        Попробовать
-      </a>
     </section>
   );
 }
 
-/* ---------- Блок 8: финал ---------- */
+const METHOD = [
+  {
+    no: '01',
+    title: 'Ешьте то, что любите.',
+    text: 'Блины, домашняя выпечка, картошка, котлеты — не обязательно вычёркивать любимые блюда. Учитесь готовить и сочетать продукты так, чтобы снижать калорийность рациона.',
+  },
+  {
+    no: '02',
+    title: 'Понимайте, что происходит с вашим питанием.',
+    text: 'Ведите дневник, получайте анализ рациона и рекомендации ИИ-помощника. Без необходимости разбираться во всех тонкостях нутрициологии.',
+  },
+  {
+    no: '03',
+    title: 'Не просто похудейте. Научитесь сохранять вес.',
+    text: 'Метод включает три этапа: снижение, фиксацию и сохранение. Ведь какой смысл худеть, если потом всё начинается сначала?',
+  },
+];
+
+export function Method() {
+  return (
+    <section className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-7">
+      <h2 className="font-display text-3xl font-bold text-bordeaux sm:text-4xl">Не новая диета. Новый способ питаться.</h2>
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
+        {METHOD.map((item) => (
+          <article key={item.no} className="legche-glass-card rounded-3xl border border-line p-6">
+            <span className="text-sm font-bold tracking-widest text-orange-deep">{item.no}</span>
+            <h3 className="mt-3 text-xl font-bold leading-snug text-bordeaux">{item.title}</h3>
+            <p className="mt-3 leading-relaxed text-ink-soft">{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const FEATURES: { icon: FeatureIconName; title: string; description: string }[] = [
+  { icon: 'plate', title: 'Не знаете, что приготовить?', description: 'Выбирайте из рецептов.' },
+  { icon: 'diary', title: 'Не уверены, правильно ли питаетесь?', description: 'Посмотрите анализ рациона.' },
+  { icon: 'chat', title: 'Возник вопрос?', description: 'Спросите ИИ-помощника.' },
+  { icon: 'headphones', title: 'Не хватает мотивации?', description: 'Откройте аудиопрактику или посмотрите, какой путь уже пройден.' },
+];
+
+export function WhatsInside() {
+  return (
+    <section className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-7">
+      <h2 className="font-display text-3xl font-bold leading-tight text-bordeaux sm:text-4xl">
+        Legche.online — ваш помощник в&nbsp;похудении. Каждый день, когда он нужен.
+      </h2>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {FEATURES.map(({ icon, title, description }) => (
+          <article key={title} className="legche-glass-card flex gap-4 rounded-3xl border border-line p-6">
+            <GlassFeatureIcon name={icon} />
+            <div>
+              <h3 className="font-semibold text-bordeaux">{title}</h3>
+              <p className="mt-2 text-ink-soft">{description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="mt-6 text-lg text-ink-soft">
+        Всё в одном приложении — прямо в телефоне, без сложных программ питания и бесконечных таблиц.
+      </p>
+    </section>
+  );
+}
+
+export function AboutFounder() {
+  return (
+    <section className="legche-story-section py-12">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-7 px-5 sm:grid-cols-[250px_1fr] sm:px-7 lg:gap-9">
+        <img
+          src={ingaPhoto}
+          alt="Инга, нутрициолог и разработчик метода «Лёгкая замена»"
+          width={600}
+          height={720}
+          loading="lazy"
+          className="legche-portrait aspect-[5/6] w-full rounded-3xl object-cover object-top sm:aspect-auto sm:h-80"
+        />
+        <div className="legche-glass-card rounded-3xl border border-line p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-bold leading-tight text-bordeaux sm:text-3xl">
+            Я знаю, каково это — хотеть похудеть и&nbsp;при&nbsp;этом любить вкусно поесть.
+          </h2>
+          <p className="mt-4 leading-relaxed">Меня зовут Инга. Я нутрициолог и специалист по снижению веса.</p>
+          <p className="mt-3 leading-relaxed">
+            Мой личный опыт — минус 17 кг. И я прекрасно знаю, что похудение — это не только про цифры на весах.
+          </p>
+          <p className="mt-3 leading-relaxed">
+            Это про привычки, удовольствие от еды и возможность жить обычной жизнью,
+            не думая постоянно о диете.
+          </p>
+          <p className="mt-3 leading-relaxed">
+            Поэтому я разработала метод «Лёгкая замена», а затем создала приложение,
+            которое помогает применять его каждый день.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Pricing() {
+  return (
+    <section id="pricing" className="mx-auto w-full max-w-6xl scroll-mt-12 px-5 py-12 sm:px-7">
+      <h2 className="font-display text-3xl font-bold text-bordeaux sm:text-4xl">7 дней бесплатно. А дальше — решать вам!</h2>
+      <p className="mt-4 leading-relaxed">
+        Попробуйте legche.online в деле: ведите дневник питания, получайте рекомендации
+        ИИ-помощника, изучайте рецепты и полезные материалы.
+      </p>
+      <p className="mt-3 font-semibold text-orange-deep">7 дней бесплатно. Без банковской карты.</p>
+      <p className="mt-3 leading-relaxed">Если вам понравится, продлите доступ на удобный срок.</p>
+      <div className="mt-7 grid gap-4 sm:grid-cols-2">
+        <article className="legche-glass-card legche-featured-plan rounded-3xl border-2 border-orange p-6 sm:p-7">
+          <p className="text-sm font-semibold text-orange-deep">Выгоднее на год</p>
+          <h3 className="mt-2 font-display text-2xl font-bold text-bordeaux">Год — 6 990 ₽</h3>
+          <p className="mt-2 text-lg font-semibold text-bordeaux">Всего ≈ 583 ₽ в месяц</p>
+          <p className="mt-3 leading-relaxed text-ink-soft">
+            Экономия 10 890 ₽ по сравнению с ежемесячной оплатой. Целый год, чтобы изменить
+            пищевые привычки, снизить вес и научиться сохранять результат.
+          </p>
+        </article>
+        <article className="legche-glass-card rounded-3xl border border-line p-6 sm:p-7">
+          <p className="text-sm font-semibold text-ink-soft">Оплата помесячно</p>
+          <h3 className="mt-2 font-display text-2xl font-bold text-bordeaux">Месяц — 1 490 ₽</h3>
+          <p className="mt-3 leading-relaxed text-ink-soft">
+            Все возможности приложения на 30 дней. Продлевайте, когда захотите.
+          </p>
+        </article>
+      </div>
+      <div className="legche-glass-card legche-offer-note mt-5 rounded-3xl border border-line p-6">
+        <p className="font-semibold text-bordeaux">Специальное предложение для первых 100 подписчиков</p>
+        <p className="mt-2 text-xl font-bold text-orange-deep">990 ₽/мес. или 4 990 ₽/год.</p>
+        <p className="mt-2 leading-relaxed text-ink-soft">
+          Закрепите за собой стартовую цену и пользуйтесь приложением на особых условиях!
+        </p>
+      </div>
+      <div className="mt-6 flex flex-col items-start gap-2">
+        <TrialLink place="pricing" className="w-full text-lg sm:w-auto">Начать 7 дней бесплатно</TrialLink>
+        <p className="text-sm text-ink-soft">7 дней бесплатно. Без банковской карты.</p>
+      </div>
+    </section>
+  );
+}
+
 export function FinalAsk() {
   return (
-    <section className="mx-auto w-full max-w-4xl px-5 py-12">
-      <h2 className="font-display text-3xl font-bold text-bordeaux">
-        От какого блюда вы не готовы отказаться?
-      </h2>
-      <p className="mt-3 text-lg text-ink-soft">
-        Напишите — покажу лёгкую версию прямо сейчас. Бесплатно, за 5 секунд.
-      </p>
-      <div className="mt-6">
-        <LightSearch compact />
+    <section className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-7">
+      <div className="legche-glass-card legche-last-cta rounded-3xl border border-line p-7 sm:p-10">
+        <h2 className="font-display text-3xl font-bold leading-tight text-bordeaux sm:text-4xl">
+          Дайте себе 7 дней. Не для очередной диеты — для нового подхода к&nbsp;еде.
+        </h2>
+        <p className="mt-4 leading-relaxed">
+          За это время вы сможете познакомиться с методом, попробовать вести дневник,
+          изучить рецепты, задать вопросы ИИ-помощнику и понять, подходит ли вам такой формат.
+        </p>
+        <p className="mt-4 text-lg font-bold text-bordeaux">0 ₽ за первые 7 дней</p>
+        <div className="mt-5 flex flex-col items-start gap-2">
+          <TrialLink place="final" className="w-full text-lg sm:w-auto">Начать бесплатно</TrialLink>
+          <p className="text-sm text-ink-soft">7 дней бесплатно. Без банковской карты.</p>
+        </div>
+        <p className="mt-5 text-ink-soft">Попробуйте. Возможно, худеть действительно легче, чем вам казалось.</p>
       </div>
     </section>
   );
@@ -341,8 +358,8 @@ export function FinalAsk() {
 /* ---------- Подвал ---------- */
 export function Footer() {
   return (
-    <footer className="mt-8 border-t border-line">
-      <div className="mx-auto w-full max-w-4xl px-5 py-8 text-sm text-ink-soft">
+    <footer className="legche-footer mt-8 border-t border-line">
+      <div className="mx-auto w-full max-w-5xl px-5 py-8 text-sm text-ink-soft">
         <p className="text-base font-semibold text-bordeaux">Снизить вес — легче, чем кажется.</p>
         {/* Соцсети Инги (правка 05.07) — тихой строкой, чтобы не спорить с CTA */}
         <div className="mt-4 flex flex-wrap gap-3">
@@ -443,8 +460,8 @@ export function CookieBanner() {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-card p-4 shadow-lg">
-      <div className="mx-auto flex w-full max-w-4xl flex-col items-start gap-3 sm:flex-row sm:items-center">
+    <div className="legche-cookie fixed inset-x-0 bottom-0 z-50 border-t border-line bg-card p-4 shadow-lg">
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-3 sm:flex-row sm:items-center">
         <p className="text-sm text-ink-soft">
           Мы используем cookie для работы сайта и Яндекс.Метрики.{' '}
           <a href="/privacy" className="underline hover:text-orange">Подробнее</a>

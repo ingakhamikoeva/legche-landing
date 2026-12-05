@@ -1,50 +1,236 @@
 @import 'tailwindcss';
 
+/* Shared design language with legche.online app (November 2026 redesign). */
 @theme {
-  /* ============================================================
-     Палитра Inga Orange — токены из приложения (переданы Ингой 04.07):
-     фон #FAF5F0, оранжевый #FF6200, текст #2C1A0E, границы #EDE5DF.
-     ПРОИЗВОДНЫЕ (orange-deep, orange-mist, ink-soft) выведены из
-     базовых — сверить с кодом приложения, если там есть готовые.
-     Бордовый заголовков взят из фирменного знака (летящая фигура):
-     #601645. Если в приложении есть свой токен — сверить и заменить.
-     ============================================================ */
-  --color-cream: #faf5f0;       /* фон страницы */
-  --color-card: #ffffff;        /* карточки */
-  --color-ink: #2c1a0e;         /* основной текст */
-  --color-ink-soft: #7a6a5e;    /* вторичный текст (производный от ink) */
-  --color-orange: #ff6200;      /* действия: кнопки, акценты, ссылки */
-  --color-orange-deep: #d95300; /* hover/active (производный) */
-  --color-orange-mist: #ffe9db; /* плашки, чипсы (производный) */
-  --color-bordeaux: #601645;    /* заголовки — бордовый из фирменного знака (волосы фигуры) */
-  --color-leaf: #4c7a4c;        /* цифры лёгкой версии */
-  --color-leaf-mist: #eef4ec;
-  --color-line: #ede5df;        /* границы карточек */
-
-  --font-display: 'Golos Text', system-ui, -apple-system, sans-serif; /* без засечек — правка Инги */
-  --font-body: 'Golos Text', system-ui, -apple-system, sans-serif;
+  --color-cream: #FAF6F1;
+  --color-card: rgba(255,255,255,.79);
+  --color-ink: #2A1A10;
+  --color-ink-soft: #6E625A;
+  --color-orange: #FF6600;
+  --color-orange-deep: #C94B00;
+  --color-orange-mist: #FFF1E8;
+  --color-bordeaux: #2A1A10;
+  --color-leaf: #376745;
+  --color-leaf-mist: #EDF5F0;
+  --color-line: #E6DCD2;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
-
+:root {
+  --legche-base: #FAF6F1;
+  --legche-glow: rgba(255,140,60,.30);
+  --legche-glass: rgba(255,255,255,.55);
+  --legche-edge: rgba(255,255,255,.95);
+  --legche-glass-shadow: 0 10px 30px rgba(90,50,20,.12), inset 0 1px 0 rgba(255,255,255,.9);
+  --legche-cta: #FF6600;
+  --legche-fg: #2A1A10;
+  --legche-muted: #6E625A;
+}
 html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-
 body {
-  background: var(--color-cream);
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 42% 26% at 87% 3%, rgba(255,159,84,.28), transparent 85%),
+    radial-gradient(ellipse 38% 30% at -5% 30%, rgba(255,189,150,.22), transparent 85%),
+    radial-gradient(ellipse 42% 32% at 93% 68%, rgba(240,175,135,.19), transparent 87%),
+    linear-gradient(145deg,#FAF6F1 0%, #FFF8F3 43%, #FAF6F1 100%);
   color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
+::selection{background:#FFDDC2;color:#2A1A10}
+@keyframes rise {from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:none }}
+.animate-rise {animation: rise .35s ease-out both}
+:focus-visible {outline:2px solid #C94B00;outline-offset:3px}
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
+/* Surfaces: the application glass tokens, adapted for desktop marketing content. */
+.legche-glass-card {
+  background:rgba(255,255,255,.70);
+  border-color:rgba(255,255,255,.92);
+  box-shadow:0 12px 35px rgba(90,50,20,.085), inset 0 1px 0 rgba(255,255,255,.92);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  transition:transform .22s ease, box-shadow .22s ease;
 }
-.animate-rise { animation: rise 0.35s ease-out both; }
+.legche-glass-input {
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 9px 28px rgba(90,50,20,.065), inset 0 1px 0 #fff;
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  min-height:58px;
+}
+.legche-glass-input::placeholder{color:#8D8176}
+.legche-glass-input:focus{outline:2px solid rgba(255,102,0,.35);outline-offset:1px}
+.legche-glass-chip {
+  border:1px solid rgba(255,255,255,.94);
+  background:rgba(255,241,232,.64);
+  box-shadow:0 5px 14px rgba(134,81,39,.055), inset 0 1px 0 #fff;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.legche-btn-primary {
+  border:1px solid rgba(255,102,0,.5);
+  border-radius:17px;
+  background:#FF6600;
+  color:white;
+  min-height:48px;
+  box-shadow:0 7px 16px rgba(255,102,0,.19), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.legche-btn-primary:hover{background:#E85A00;box-shadow:0 10px 23px rgba(255,102,0,.25)}
+.legche-btn-primary:active{background:#C94B00;transform:scale(.99)}
+.legche-featured-plan{border-color:rgba(255,102,0,.75);box-shadow:0 17px 38px rgba(255,102,0,.105),inset 0 1px 0 rgba(255,255,255,.9)}
+.legche-offer-note{background:rgba(255,232,212,.52)}
+.legche-story-section{
+  position:relative;
+  background:linear-gradient(112deg,rgba(255,227,208,.42),rgba(255,247,240,.12) 60%,rgba(255,225,199,.25));
+  border-top:1px solid rgba(255,255,255,.7);
+  border-bottom:1px solid rgba(255,255,255,.7);
+}
+.legche-portrait{border:3px solid rgba(255,255,255,.9);box-shadow:0 15px 32px rgba(83,51,30,.12)}
+.legche-showcase .legche-glass-card{height:100%}
+.legche-cookie{background:rgba(255,250,247,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.legche-footer{background:linear-gradient(0deg,rgba(255,255,255,.47),rgba(255,255,255,.10));}
+@media (hover:hover) {.legche-glass-card:hover{transform:translateY(-2px);box-shadow:0 15px 39px rgba(90,50,20,.11), inset 0 1px 0 #fff}}
 
-:focus-visible {
-  outline: 2px solid var(--color-orange);
-  outline-offset: 2px;
+/* Ambient glow is purely decorative, behind all interactive content. */
+#root { position:relative; isolation:isolate; }
+#root > header, #root > main, #root > footer { position:relative; z-index:1; }
+.legche-cursor-glow {
+  position:fixed;
+  top:0;
+  left:0;
+  width:clamp(290px,34vw,480px);
+  height:clamp(290px,34vw,480px);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  background:radial-gradient(circle at center, rgba(255,154,83,.26) 0%, rgba(255,185,136,.17) 34%, rgba(255,213,181,.055) 63%, transparent 76%);
+  filter:blur(36px);
+  transition:opacity .55s ease;
+  will-change:transform,opacity;
 }
+.legche-cursor-glow.is-visible{opacity:.83}
+@media (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+  .legche-cursor-glow{display:none!important}
+}
+/* Ensure readable chips on mouse hover, focus and touch feedback. */
+.legche-glass-chip{color:#C94B00}
+.legche-glass-chip:hover,.legche-glass-chip:focus-visible{
+  color:#A83B00;
+  background:rgba(255,224,205,.94);
+  border-color:rgba(255,166,109,.72);
+  box-shadow:0 6px 18px rgba(134,81,39,.11), inset 0 1px 0 #fff;
+}
+.legche-sales-card{background:linear-gradient(125deg,rgba(255,255,255,.82),rgba(255,239,225,.62))}
+.legche-last-cta{background:linear-gradient(130deg,rgba(255,255,255,.77),rgba(255,228,208,.72))}
+@media(max-width:640px){.legche-header-cta{font-size:.875rem;padding-inline:.75rem}}
+
+/* Butterfly: transparent image sliced into left/right wings with a stationary body.
+   Each half rotates in perspective from the thorax. This is actual wing motion,
+   not a distortion/rotation of the entire logo. */
+.legche-site-header { position:relative;z-index:2; }
+.legche-site-logo{flex-shrink:0;text-decoration:none}
+.legche-site-logotype{letter-spacing:-.02em}
+.legche-site-logotype .text-bordeaux{color:var(--legche-fg)}
+.legche-butterfly{
+  position:relative;display:inline-block;flex:none;
+  width:72px;aspect-ratio:1.25;perspective:600px;
+  filter:drop-shadow(0 3px 7px rgba(255,138,39,.17));
+}
+.legche-butterfly img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:transform;pointer-events:none}
+.legche-wing{transform-style:preserve-3d;backface-visibility:visible}
+.legche-wing--left{clip-path:polygon(0 0,48% 0,48% 100%,0 100%);transform-origin:47% 54%;animation:butterfly-flap-left 3.3s ease-in-out infinite}
+.legche-wing--right{clip-path:polygon(47% 0,100% 0,100% 100%,47% 100%);transform-origin:47% 54%;animation:butterfly-flap-right 3.3s ease-in-out infinite}
+.legche-butterfly-body{clip-path:polygon(44% 15%,52% 15%,55% 93%,39% 93%)}
+@keyframes butterfly-flap-left{0%,100%{transform:rotateY(-7deg)}48%{transform:rotateY(24deg) rotateZ(-1deg)}}
+@keyframes butterfly-flap-right{0%,100%{transform:rotateY(7deg)}48%{transform:rotateY(-24deg) rotateZ(1deg)}}
+.legche-hero{position:relative}
+.legche-hero-head{max-width:930px}
+.legche-hero-search{position:relative;z-index:1;max-width:1040px}
+@media(max-width:640px){
+ .legche-butterfly{width:60px}
+ .legche-site-header{padding-top:16px;padding-bottom:12px}
+ .legche-site-logotype>span:first-child,.legche-site-logotype>span:last-child{display:none}
+ .legche-site-logotype .text-bordeaux{font-size:20px}
+ .legche-glass-input{min-height:54px}
+ .legche-showcase .legche-glass-card{padding:10px}
+ .legche-story-section{padding-block:36px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .legche-butterfly img{will-change:auto}
+ .legche-cursor-glow{display:none}
+}
+
+/* V5: two-level hero offer, with comfortable rhythm at every breakpoint. */
+.legche-hero-head { max-width:1100px; }
+.legche-hero-title { margin:0; letter-spacing:-.034em; text-wrap:balance; }
+.legche-hero-title-main {
+  display:block;
+  font-size:clamp(2rem,4.7vw,3.75rem);
+  font-weight:750;
+  line-height:1.10;
+}
+.legche-hero-title-sub {
+  display:block;
+  margin-top:20px;
+  font-size:clamp(1.45rem,3.2vw,2.5rem);
+  font-weight:600;
+  line-height:1.20;
+  letter-spacing:-.026em;
+}
+@media (max-width:640px) {
+  .legche-hero-title { text-wrap:pretty; }
+  .legche-hero-title-main { font-size:clamp(2rem,7.5vw,2.55rem); }
+  .legche-hero-title-sub { font-size:clamp(1.45rem,5.2vw,1.9rem); margin-top:16px; }
+}
+/* Legible headings, including intentional non-breaking preposition groups in JSX. */
+main h2, main h3 { text-wrap:balance; }
+@media (max-width:640px) { main h2, main h3 { text-wrap:pretty; } }
+
+/* Embossed warm-glass icons: the same translucency, highlights and depth as app cards. */
+.legche-3d-icon {
+  display:inline-flex;
+  flex:0 0 58px;
+  width:58px;
+  height:58px;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.98);
+  background:
+    radial-gradient(ellipse at 27% 17%,rgba(255,255,255,1),transparent 61%),
+    linear-gradient(145deg,rgba(255,255,255,.94) 0%,rgba(255,242,231,.83) 40%,rgba(255,199,153,.64) 100%);
+  box-shadow:
+    0 9px 23px rgba(170,93,43,.16),
+    0 2px 6px rgba(130,61,23,.09),
+    inset 0 2px 2px rgba(255,255,255,1),
+    inset -3px -4px 8px rgba(194,90,35,.12);
+  backdrop-filter:blur(16px) saturate(180%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);
+}
+.legche-3d-icon::before {
+  content:"";
+  position:absolute;
+  top:4px;
+  left:8px;
+  width:68%;
+  height:42%;
+  border-radius:80% 60% 90% 30%;
+  background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,0));
+  pointer-events:none;
+  z-index:1;
+}
+.legche-3d-icon svg {
+  position:relative;
+  z-index:2;
+  filter:drop-shadow(0 2px 1.5px rgba(135,61,16,.21));
+}
+@media(max-width:640px){.legche-3d-icon{flex-basis:52px;width:52px;height:52px;border-radius:18px}}

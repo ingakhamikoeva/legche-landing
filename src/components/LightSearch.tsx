@@ -12,7 +12,7 @@ import { recipePhoto } from '../lib/photos';
 import { replacementTeaser } from '../lib/teasers';
 
 // Чипсы — по ТЗ v2 (блоки 1 и 8)
-const CHIPS = ['шарлотка', 'оливье', 'блины', 'котлеты'];
+const CHIPS = ['шарлотка', 'оливье', 'блины', 'котлеты', 'пирожки', 'шаурма', 'пицца'];
 
 type ResultState =
   | { view: 'idle' }
@@ -44,7 +44,7 @@ function RecipeCard({ entry, query, left }: { entry: LightRecipeEntry; query: st
   const teaser = replacementTeaser(entry.recipeId);
   const title = query.trim().charAt(0).toUpperCase() + query.trim().slice(1).toLowerCase();
   return (
-    <div className="animate-rise mt-6 rounded-3xl border border-line bg-card p-5 text-left shadow-sm sm:p-7">
+    <div className="legche-glass-card animate-rise mt-6 rounded-3xl border border-line bg-card p-5 text-left shadow-sm sm:p-7">
       {photo && (
         <div className="relative mb-5">
           {/* На фото — лёгкая версия Инги, честная плашка (правка №6) */}
@@ -86,7 +86,7 @@ function RecipeCard({ entry, query, left }: { entry: LightRecipeEntry; query: st
 
 function AdviceCard({ heading, lines, left }: { heading: string; lines: string[]; left: number }) {
   return (
-    <div className="animate-rise mt-6 rounded-3xl border border-line bg-card p-5 text-left shadow-sm sm:p-7">
+    <div className="legche-glass-card animate-rise mt-6 rounded-3xl border border-line bg-card p-5 text-left shadow-sm sm:p-7">
       <p className="font-display text-xl font-bold text-bordeaux">{heading}</p>
       {lines.map((l, i) => (
         <p key={i} className="mt-3 leading-relaxed text-ink-soft">{l}</p>
@@ -99,7 +99,7 @@ function AdviceCard({ heading, lines, left }: { heading: string; lines: string[]
 
 function LimitScreen() {
   return (
-    <div className="animate-rise mt-6 rounded-3xl border border-line bg-card p-5 text-left shadow-sm sm:p-7">
+    <div className="legche-glass-card animate-rise mt-6 rounded-3xl border border-line bg-card p-5 text-left shadow-sm sm:p-7">
       <p className="font-display text-xl font-bold text-bordeaux">
         Понравилось? Зарегистрируйтесь — и подбирайте без ограничений.
       </p>
@@ -150,7 +150,7 @@ export default function LightSearch({ compact = false }: { compact?: boolean }) 
       const lines: string[] = [];
       if (known) lines.push(`В классической версии — примерно ${known.classicKcal} ккал на 100 г.`);
       lines.push(advice ?? 'Такого рецепта у меня пока нет — в приложении подскажу, как сделать его легче.');
-      lines.push('Записала ваш запрос — возможно, скоро сниму этот рецепт.');
+      lines.push('В приложении вы найдёте другие рецепты и идеи для лёгких замен.');
       setState({ view: 'advice', heading: known ? known.label : q, lines, left });
     }
     setBusy(false);
@@ -167,7 +167,7 @@ export default function LightSearch({ compact = false }: { compact?: boolean }) 
           onKeyDown={(e) => { if (e.key === 'Enter') run(query); }}
           placeholder="Какое блюдо вы любите?"
           maxLength={50}
-          className="w-full rounded-2xl border border-line bg-card px-5 py-4 text-lg placeholder:text-ink-soft/70 focus:border-orange"
+          className="legche-glass-input w-full rounded-2xl border border-line bg-card px-5 py-4 text-lg placeholder:text-ink-soft/70 focus:border-orange"
           aria-label="Какое блюдо вы любите?"
         />
         {/* Кнопка обязана помещаться в одну строку на мобильном;
@@ -176,7 +176,7 @@ export default function LightSearch({ compact = false }: { compact?: boolean }) 
           type="button"
           onClick={() => run(query)}
           disabled={busy}
-          className="whitespace-nowrap rounded-2xl bg-orange px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-orange-deep disabled:opacity-60"
+          className="legche-btn-primary whitespace-nowrap rounded-2xl bg-orange px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-orange-deep disabled:opacity-60"
         >
           Хочу легче
         </button>
@@ -188,7 +188,7 @@ export default function LightSearch({ compact = false }: { compact?: boolean }) 
             key={c}
             type="button"
             onClick={() => { setQuery(c); reachGoal(GOALS.CHIP_CLICK, { chip: c }); }}
-            className="rounded-full bg-orange-mist px-4 py-2 text-orange-deep transition-colors hover:bg-orange hover:text-white"
+            className="legche-glass-chip rounded-full px-4 py-2 font-medium transition-colors"
           >
             {c}
           </button>

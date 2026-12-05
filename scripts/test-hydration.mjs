@@ -71,3 +71,49 @@ console.log('=== вторая попытка: картошка ===');
 console.log('цифры картошки (~190 → 60):', t2.includes('~190') && t2.includes('60'));
 console.log('«остался 1 подбор»:', t2.includes('остался 1 подбор'));
 console.log('итого ошибок за весь прогон:', errors.length);
+
+
+// TEST: зарегистрированная лёгкая пицца должна отвечать как рецепт, а не как AI-заглушка.
+const lastInput = doc.querySelector('input');
+const pizzaChip = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'пицца');
+if (!pizzaChip) throw new Error('В подсказках нет пиццы');
+pizzaChip.click();
+await new Promise(r=>setTimeout(r,50));
+if (lastInput.value !== 'пицца') throw new Error('Клик по пицце не заполнил поле');
+const pizzaBtn = [...doc.querySelectorAll('button')].find(b=>b.textContent.trim()==='Хочу легче');
+pizzaBtn.click();
+await new Promise(r=>setTimeout(r,200));
+const pizzaText = doc.body.textContent;
+if (!pizzaText.includes('~265') || !pizzaText.includes('118.3')) {
+  throw new Error('Пицца не показала правильную пару 265 → 118,3');
+}
+console.log('Пицца: 265 → 118.3, карточка результата:', true);
+
+// V5 regression: two-level hero, glass icons, common section grid and non-breaking words.
+const title = q('h1');
+if (!title?.querySelector('.legche-hero-title-main') || !title.querySelector('.legche-hero-title-sub')) {
+  throw new Error('В первом экране не найдены два уровня заголовка');
+}
+if (title.querySelector('.legche-hero-title-sub').textContent.trim() !==
+    'Даже если любите блины, пирожки и\u00a0сладкое') {
+  throw new Error('Текст второго предложения заголовка изменился');
+}
+const featureIcons = qa('.legche-3d-icon');
+if (featureIcons.length !== 4 || featureIcons.some((node) => !node.querySelector('svg'))) {
+  throw new Error('Четыре стеклянные иконки в блоке возможностей не найдены');
+}
+const dietHeading = qa('h2').find((h) => h.textContent.includes('Сколько раз вы уже начинали'));
+const founderHeading = qa('h2').find((h) => h.textContent.includes('Я знаю, каково это'));
+if (!dietHeading?.textContent.includes('с\u00a0понедельника') ||
+    !founderHeading?.textContent.includes('и\u00a0при\u00a0этом')) {
+  throw new Error('Висячие предлоги не исправлены');
+}
+const widthElements = [dietHeading.closest('section'), q('#pricing'), qa('section').find((section) => section.querySelector('.legche-last-cta'))];
+if (widthElements.some((section) => !section?.classList.contains('max-w-6xl'))) {
+  throw new Error('Большие блоки не выровнены по общей сетке');
+}
+if (qa('footer a[href="/oferta"]').length !== 1 ||
+    qa('footer a[href="/privacy"]').length !== 1) {
+  throw new Error('Проверка ссылок юридического подвала не пройдена');
+}
+console.log('V5: два уровня заголовка, 4 стеклянные иконки, неразрывные предлоги, общая сетка и юридические ссылки: OK');

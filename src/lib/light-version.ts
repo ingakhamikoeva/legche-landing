@@ -1,12 +1,11 @@
 // ============================================================================
-// КОПИЯ ФАЙЛА ИЗ ПРИЛОЖЕНИЯ — НЕ РЕДАКТИРОВАТЬ ЗДЕСЬ.
-// Источник истины: репозиторий приложения, src/lib/light-version.ts.
-// Правило синхронизации: любое изменение базы в приложении (новый рецепт,
-// правка цифры) — тот же файл целиком копируется сюда (содержимое ниже этой
-// шапки заменяется один в один). Цифры на лендинге = цифры в приложении.
-// Поля recipeId / recipeSection на лендинге не используются: кнопка карточки
-// ведёт на регистрацию в app.legche.online, а не внутрь приложения.
-// Копия от: 06.07.2026 (добавлены картошка, котлеты, окрошка)
+// Справочник лёгких версий для публичного лендинга legche.online.
+// Основные записи перенесены из src/lib/light-version.ts приложения.
+// Пицца добавлена 04.12.2026 по проверенному рецепту «Пицца „Я худею“»
+// из src/lib/recipes-data.ts и server/nutrition/recipes.json приложения.
+// КБЖУ и сравнение показываются на одинаковые 100 г; не изменять цифры
+// без проверки первоисточника. recipeSection нужен как метаданные;
+// переход с лендинга ведёт на регистрацию, а не внутрь приложения.
 // ============================================================================
 
 // «Лёгкая версия» — поиск любимого блюда и его облегчённой версии.
@@ -15,7 +14,7 @@
 
 export interface LightRecipeEntry {
   recipeId: string;                 // id рецепта в MenuScreen
-  recipeSection: 'breakfasts' | 'sweet' | 'soups' | 'lunches';
+  recipeSection: 'breakfasts' | 'sweet' | 'soups' | 'lunches' | 'baking';
   name: string;                     // фирменное название
   lightKcal: number;                // ккал/100г лёгкой версии
   hasVideo: boolean;
@@ -86,6 +85,9 @@ export const LIGHT_RECIPES: LightRecipeEntry[] = [
   { recipeId: 'fried-potatoes-mushrooms', recipeSection: 'lunches', name: 'Жареная картошка с грибами', lightKcal: 60, hasVideo: false,
     aliases: ['жареная картошка', 'картошка жареная', 'картошка с грибами'],
     classicLabel: 'жареная картошка на масле', classicKcal: 190, tagline: 'та же хрустящая корочка' },
+  { recipeId: 'pizza', recipeSection: 'baking', name: 'Пицца «Я худею»', lightKcal: 118.3, hasVideo: true,
+    aliases: ['пицца', 'пиццу', 'пиццей'],
+    classicLabel: 'классическая пицца', classicKcal: 265, tagline: 'пицца с любимой начинкой' },
 ];
 
 // Запросы, на которые рецепта пока нет: отвечает Инга-AI,
@@ -98,7 +100,6 @@ export interface KnownQueryEntry {
 
 export const KNOWN_QUERIES: KnownQueryEntry[] = [
   { aliases: ['сырники', 'сырник'], label: 'сырники', classicKcal: 300 },
-  { aliases: ['пицца'], label: 'пицца', classicKcal: 265 },
   { aliases: ['пельмени', 'вареники'], label: 'пельмени', classicKcal: 275 },
   { aliases: ['картофель фри', 'фри'], label: 'картофель фри', classicKcal: 312 },
   { aliases: ['пюре', 'картофельное пюре'], label: 'пюре с маслом', classicKcal: 110 },

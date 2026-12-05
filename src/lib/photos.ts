@@ -13,6 +13,7 @@ export const RECIPE_PHOTOS: Record<string, string> = {
   bliny,
   'fried-potatoes-mushrooms': friedPotatoesMushrooms,
   'turkey-cutlets': turkeyCutlets,
+  pizza: '/recipe-pizza.jpg',
 };
 
 export function recipePhoto(recipeId: string): string | null {

@@ -1,10 +1,6 @@
 import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-// Шрифты (кириллица): только нужные начертания — бюджет скорости.
-// Всё без засечек (правка Инги 04.07): Golos Text для текста и заголовков.
-import '@fontsource/golos-text/400.css';
-import '@fontsource/golos-text/600.css';
-import '@fontsource/golos-text/700.css';
+// Inter from the site's font link (index.html), system fonts as fallback.
 import './index.css';
 import App from './App';
 
