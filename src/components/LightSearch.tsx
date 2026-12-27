@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   searchLightVersion, timesLighter,
   type LightRecipeEntry, type KnownQueryEntry,
-} from '../lib/light-version';
+} from '../lib/landing-catalog';
 import {
   attemptsLeft, markGuestAttempt, logGuestSearch, fetchAiAdvice, registerUrl,
   MAX_GUEST_ATTEMPTS, APP_URL,
@@ -40,9 +40,9 @@ function TrialCta({ place, label = 'Попробовать' }: { place: string; 
 }
 
 function RecipeCard({ entry, query, left }: { entry: LightRecipeEntry; query: string; left: number }) {
-  const photo = recipePhoto(entry.recipeId);
+  const photo = (entry.cover ?? recipePhoto(entry.recipeId));
   const teaser = replacementTeaser(entry.recipeId);
-  const title = query.trim().charAt(0).toUpperCase() + query.trim().slice(1).toLowerCase();
+  const title = entry.name || (query.trim().charAt(0).toUpperCase() + query.trim().slice(1).toLowerCase());
   return (
     <div className="legche-glass-card animate-rise mt-6 rounded-3xl border border-line bg-card p-5 text-left shadow-sm sm:p-7">
       {photo && (
@@ -61,6 +61,11 @@ function RecipeCard({ entry, query, left }: { entry: LightRecipeEntry; query: st
         </div>
       )}
       <p className="text-xl font-bold text-bordeaux">{title}</p>
+      {/* legche-catalog:result-v3 */}
+      {entry.subtitle && <p className="mt-1 text-ink-soft">{entry.subtitle}</p>}
+      <p className="mt-3 text-sm text-ink-soft">{entry.portionMl ? `На порцию ${entry.portionMl} мл` : 'На 100 г'}</p>
+      {entry.classicKcal !== undefined ? (
+        <>
       {/* Две колонки: за 2 секунды понятно, где сколько (правка №5) */}
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-cream p-4">
@@ -78,6 +83,13 @@ function RecipeCard({ entry, query, left }: { entry: LightRecipeEntry; query: st
         </span>
         {teaser && <span className="text-ink">{teaser}</span>}
       </div>
+        </>
+      ) : (
+        <div className="mt-4 rounded-2xl bg-leaf-mist p-3 sm:p-4">
+          <p className="text-sm text-ink-soft">Лёгкая версия</p>
+          <p className="mt-1 text-2xl sm:text-3xl font-bold text-leaf">{entry.lightKcal} <span className="text-base font-semibold">ккал</span></p>
+        </div>
+      )}
       <TrialCta place="result_recipe" />
       <AttemptsLeftNote left={left} />
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { LIGHT_RECIPES, timesLighter } from '../lib/light-version';
+import { LIGHT_RECIPES, timesLighter } from '../lib/landing-catalog';
 import { APP_URL, registerUrl } from '../lib/guest';
 import { reachGoal, GOALS, initMetrika } from '../lib/analytics';
 import LightSearch from './LightSearch';
