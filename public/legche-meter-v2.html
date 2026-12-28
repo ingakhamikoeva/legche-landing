@@ -1,0 +1,57 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><title></title></head><body>
+<script>
+(()=>{
+ const parentOrigin='https://app.legche.online', channel='legche-meter-v2', counter=111314472;
+ const goals=['registration_success','onboarding_complete','first_meal_saved','first_analysis','first_ai_chat','payment_start','payment_success'];
+ if(location.origin!=='https://legche.online'||parent===window||location.search||location.hash)return;
+ const consent=()=>{try{return localStorage.getItem('legche_cookie_ok')==='1';}catch{return false;}};
+ const reply=data=>parent.postMessage({channel,...data},parentOrigin);
+ const tickets=new Set();
+ let loading=false,started=false,ready=false,cid='',click='',fromLanding=false;
+ const status=()=>{if(!consent())reply({state:'off'});else if(ready)reply({state:'ready',cid});else reply({state:'consented'});};
+ function init(){
+  if(!consent()||ready){status();return;}
+  status();
+  if(loading||started)return;
+  loading=true;
+  window.ym=function(){(window.ym.a=window.ym.a||[]).push(arguments);};window.ym.l=Date.now();
+  const script=document.createElement('script');
+  script.src='https://mc.yandex.ru/metrika/tag.js';script.referrerPolicy='no-referrer';
+  script.onerror=()=>{loading=false;reply({state:'blocked'});};
+  script.onload=()=>{
+   loading=false;
+   if(!consent()){status();return;}
+   if(typeof window.ym!=='function')return;
+   started=true;
+   window.ym(counter,'init',{defer:true,webvisor:false,clickmap:false,trackLinks:false,trackHash:false,accurateTrackBounce:false,sendTitle:false,ecommerce:false,disableYtm:true});
+   window.ym(counter,'hit',parentOrigin+'/'+(click?'?yclid='+click:''),{referer:fromLanding?'https://legche.online/':''});
+   window.ym(counter,'getClientID',v=>{
+    if(!consent()){status();return;}
+    if(!/^[0-9]{1,24}$/.test(String(v)))return;
+    cid=String(v);ready=true;status();
+   });
+  };
+  document.head.appendChild(script);
+ }
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==parentOrigin||e.data?.channel!==channel)return;
+  const d=e.data;
+  if(d.check===true){
+   if(typeof d.fromLanding==='boolean'){
+    fromLanding=d.fromLanding;click=typeof d.click==='string'&&/^\d{1,32}$/.test(d.click)?d.click:'';
+    init();
+   }else status();
+   return;
+  }
+  if(!goals.includes(d.goal)||typeof d.ticket!=='string'||tickets.has(d.ticket))return;
+  const ticket=d.ticket;
+  if(!ready||!consent()){reply({ticket,result:'unsent'});status();return;}
+  tickets.add(ticket);
+  try{window.ym(counter,'reachGoal',d.goal,{},()=>reply({ticket,result:'callback'}));}
+  catch{reply({ticket,result:'unknown'});}
+ });
+ window.addEventListener('storage',e=>{if(!e.key||e.key==='legche_cookie_ok')init();});
+ reply({state:'hello'});
+})();
+</script></body></html>
